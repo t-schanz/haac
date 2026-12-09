@@ -6,3 +6,4 @@ dist/
 .pytest_cache/
 .idea/
 .claude-memory/.obsidian/workspace*.json
+.iits-sbx.local.yaml
