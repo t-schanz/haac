@@ -11,6 +11,8 @@ OKF-v0.2-Bundle. Ein Konzept, ein Fakt, Markdown-Links zwischen verwandten Konze
 
 Home Assistant as code CLI. Its main user is home-assistant-config (https://github.com/t-schanz/home-assistant-config, own vault there).
 
+- [Sandboxes get no HA token](sandboxes-no-ha-token.md): plan and apply run on the host, the sandbox only edits YAML and runs tests.
+
 ## Always apply (globaler Vault, feedback/)
 
 - Never use em dashes in any output: (globaler Vault) feedback/no-em-dashes.md
