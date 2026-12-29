@@ -8,10 +8,9 @@ console = Console()
 
 
 def print_plan(plan: PlanResult) -> None:
-    print_warnings(plan.warnings)
-
     if not plan.has_changes and plan.total_unmanaged == 0:
         console.print("[green]No changes needed — HA matches desired state.[/green]")
+        print_warnings(plan.warnings)
         return
 
     for result in plan.results:
@@ -42,6 +41,8 @@ def print_plan(plan: PlanResult) -> None:
     if plan.total_renames: parts.append(f"{plan.total_renames} to rename")
     if plan.total_unmanaged: parts.append(f"{plan.total_unmanaged} unmanaged")
     console.print(f"\n[bold]Summary:[/bold] {', '.join(parts)}")
+    # Last, so a long list of changes cannot scroll them away
+    print_warnings(plan.warnings)
 
 
 def print_warnings(warnings: list[ValidationWarning]) -> None:
