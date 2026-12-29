@@ -22,10 +22,10 @@ class ScriptsProvider(Provider):
         scripts = parse_state_file(path, "scripts", ["id"])
         for script in scripts:
             # HA refuses other keys, which would stop an apply halfway
-            if not isinstance(script["id"], str) or not re.fullmatch(r"[a-z0-9_]+", script["id"]):
+            if not isinstance(script["id"], str) or not re.fullmatch(r"[a-z0-9]+(_[a-z0-9]+)*", script["id"]):
                 raise HaacConfigError(
                     path.name,
-                    f"script id {script['id']!r} must be a string of lowercase letters, digits and underscores",
+                    f"script id {script['id']!r} must be a string of lowercase letters and digits, separated by single underscores",
                 )
         return scripts
 

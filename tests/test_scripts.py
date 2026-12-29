@@ -98,7 +98,7 @@ async def test_read_desired_missing_file(tmp_path):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("bad_id", ["Fade-Out", "a/b", "123"])
+@pytest.mark.parametrize("bad_id", ["Fade-Out", "a/b", "123", "fade__out"])
 async def test_read_desired_rejects_invalid_id(tmp_path, bad_id):
     (tmp_path / "scripts.yaml").write_text(f"scripts:\n  - id: {bad_id}\n    sequence: []\n")
     with pytest.raises(HaacConfigError, match="script id"):
