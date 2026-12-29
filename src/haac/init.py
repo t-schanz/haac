@@ -112,6 +112,7 @@ def run_init() -> None:
         import haac.providers.areas  # noqa: F401
         import haac.providers.devices  # noqa: F401
         import haac.providers.entities  # noqa: F401
+        import haac.providers.scripts  # noqa: F401
         import haac.providers.automations  # noqa: F401
         import haac.providers.scenes  # noqa: F401
         import haac.providers.helpers  # noqa: F401

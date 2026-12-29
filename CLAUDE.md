@@ -37,10 +37,11 @@ src/haac/
     areas.py           # WebSocket: config/area_registry/* (depends on floors)
     devices.py         # WebSocket: config/device_registry/* (glob pattern matching)
     entities.py        # WebSocket: config/entity_registry/* (name/icon customization)
+    scripts.py         # REST: /api/config/script/config/* (listed via the entity registry)
     automations.py     # REST: /api/config/automation/config/*
     scenes.py          # REST: /api/config/scene/config/*
     helpers.py         # WebSocket: input_boolean/*
-    config_helpers.py  # REST config flows: template, history_stats, utility_meter
+    config_helpers.py  # REST config flows: template, history_stats, utility_meter, group
     dashboard.py       # WebSocket: lovelace/config*
 ```
 
@@ -50,11 +51,11 @@ Every provider implements: `read_desired`, `read_current`, `diff`, `apply_change
 
 ### Resource matching
 
-Resources are matched by **name** (case-insensitive), not by ID. IDs in state files are internal references. HA auto-generates its own IDs. Exception: automations and scenes match by explicit `id` field.
+Resources are matched by **name** (case-insensitive), not by ID. IDs in state files are internal references. HA auto-generates its own IDs. Exception: scripts, automations and scenes match by explicit `id` field.
 
 ### Dependency order
 
-Providers apply in the order `cli.py` imports them: floors → labels → areas → devices → entities → automations → scenes → helpers → config_helpers → dashboard. Earlier providers' current state is passed via `context` dict to dependent providers.
+Providers apply in the order `cli.py` imports them: floors → labels → areas → devices → entities → scripts → automations → scenes → helpers → config_helpers → dashboard. Earlier providers' current state is passed via `context` dict to dependent providers.
 
 ## Conventions
 
