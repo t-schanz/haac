@@ -75,6 +75,7 @@ git commit         # save it
 | `state/labels.yaml` | Labels with colors and icons |
 | `state/assignments.yaml` | Device-to-area mappings (glob patterns) |
 | `state/entities.yaml` | Entity names and icons |
+| `state/scripts.yaml` | Scripts (action sequences with parameters, callable from automations) |
 | `state/automations.yaml` | Automations (triggers, conditions, actions) |
 | `state/scenes.yaml` | Scenes (light states, switch states) |
 | `state/helpers.yaml` | Input helpers (input_boolean, etc.) |
@@ -96,7 +97,7 @@ state/*.yaml  →  haac plan/apply  →  HA WebSocket/REST API
 ### Safety
 
 - `haac plan` is read-only — it never changes anything
-- `haac plan` warns about broken references: a floor or area that is not defined, and any entity ID in a state file (automations, scenes, dashboard, helpers) that Home Assistant does not know
+- `haac plan` warns about broken references: a floor or area that is not defined, and any entity ID in a state file (scripts, automations, scenes, dashboard, helpers) that Home Assistant does not know
 - `haac apply` only creates and updates — it never deletes
 - `haac pull` is additive — it adds new items, never removes existing ones
 - Unmanaged resources (in HA but not in your files) are reported, not touched
@@ -116,6 +117,7 @@ my-ha/
     labels.yaml
     assignments.yaml
     entities.yaml
+    scripts.yaml
     automations.yaml
     scenes.yaml
     helpers.yaml
