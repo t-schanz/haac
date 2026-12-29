@@ -77,6 +77,14 @@ def test_diff_detects_description_change():
     assert "description changed" in result.changes[0].details
 
 
+def test_diff_detects_other_top_level_keys():
+    p = AutomationsProvider()
+    desired = [{"id": "a", "alias": "A", "mode": "restart", "variables": {"x": 1}}]
+    current = [{"id": "a", "alias": "A", "mode": "single", "max": 3}]
+    result = p.diff(desired, current)
+    assert result.changes[0].details == ["max changed", "mode changed", "variables changed"]
+
+
 def test_diff_multiple_changes():
     """Multiple field changes produce multiple details."""
     p = AutomationsProvider()

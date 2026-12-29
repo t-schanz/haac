@@ -7,6 +7,9 @@ from haac.models import Change, ProviderResult, Unmanaged
 from haac.providers import Provider, parse_state_file, register, git_head_entry
 
 
+_COMPARED_ABOVE = {"id", "haac_id", "alias", "triggers", "conditions", "actions", "description"}
+
+
 class AutomationsProvider(Provider):
     name = "automations"
     state_file = "automations.yaml"
@@ -90,6 +93,10 @@ class AutomationsProvider(Provider):
                     details.append("actions changed")
                 if ha_auto.get("description", "") != automation.get("description", ""):
                     details.append("description changed")
+                # Any other top-level key (mode, variables, ...) would otherwise never be applied
+                for key in sorted((automation.keys() | ha_auto.keys()) - _COMPARED_ABOVE):
+                    if ha_auto.get(key) != automation.get(key):
+                        details.append(f"{key} changed")
 
                 if details:
                     result.changes.append(Change(
