@@ -28,8 +28,8 @@ def _fill(schema: list[dict], values: dict) -> dict:
             continue
         if field["name"] in values:
             out[field["name"]] = values[field["name"]]
-        elif field.get("required") and "suggested_value" in (field.get("description") or {}):
-            # HA resets an omitted required field to its default, or rejects the form.
+        elif (field.get("required") or "default" in field) and "suggested_value" in (field.get("description") or {}):
+            # HA resets an omitted field to its default, or rejects the form if it is required without one.
             out[field["name"]] = field["description"]["suggested_value"]
     return out
 

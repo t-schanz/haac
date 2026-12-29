@@ -17,6 +17,16 @@ def test_fill_skips_read_only_and_nests_expandables():
     assert _fill(SCHEMA, values) == {"state": "{{ 2 }}", "additional_options": {"availability": "{{ false }}"}}
 
 
+def test_fill_keeps_current_value_of_undeclared_fields_ha_would_reset():
+    current = {"suggested_value": "kept"}
+    schema = [
+        {"name": "type", "required": True, "selector": {"select": {}}, "description": current},
+        {"name": "ignore_non_numeric", "optional": True, "default": False, "selector": {"boolean": {}}, "description": {"suggested_value": True}},
+        {"name": "device_class", "optional": True, "selector": {"select": {}}, "description": current},
+    ]
+    assert _fill(schema, {}) == {"type": "kept", "ignore_non_numeric": True}
+
+
 def test_suggested_flattens_writable_current_values():
     assert _suggested(SCHEMA) == {"state": "{{ 1 }}", "cycle": "daily", "availability": "{{ true }}"}
 
