@@ -1,4 +1,4 @@
-"""Config-entry helpers provider — template, history_stats, utility_meter via config/options flows."""
+"""Config-entry helpers provider: template, history_stats, utility_meter, group via config/options flows."""
 
 from pathlib import Path
 
@@ -6,8 +6,13 @@ from haac.client import HAClient
 from haac.models import Change, ProviderResult, Unmanaged
 from haac.providers import Provider, parse_state_file, register
 
-DOMAINS = ("template", "history_stats", "utility_meter")
+DOMAINS = ("template", "history_stats", "utility_meter", "group")
 _MAX_STEPS = 10
+
+
+def _read_only(field: dict) -> bool:
+    selector = next(iter(field.get("selector", {}).values()), None)
+    return isinstance(selector, dict) and bool(selector.get("read_only"))
 
 
 def _fill(schema: list[dict], values: dict) -> dict:
@@ -19,20 +24,24 @@ def _fill(schema: list[dict], values: dict) -> dict:
             if sub:
                 out[field["name"]] = sub
             continue
-        selector = next(iter(field.get("selector", {}).values()), None)
-        if isinstance(selector, dict) and selector.get("read_only"):
+        if _read_only(field):
             continue
         if field["name"] in values:
             out[field["name"]] = values[field["name"]]
+        elif field.get("required") and "suggested_value" in (field.get("description") or {}):
+            # HA resets an omitted required field to its default, or rejects the form.
+            out[field["name"]] = field["description"]["suggested_value"]
     return out
 
 
 def _suggested(schema: list[dict]) -> dict:
-    """Current values as an options flow pre-fills them, flattened."""
+    """Current values as an options flow pre-fills them, flattened, without the read-only ones."""
     out = {}
     for field in schema:
         if field.get("type") == "expandable":
             out.update(_suggested(field.get("schema", [])))
+            continue
+        if _read_only(field):
             continue
         desc = field.get("description") or {}
         if "suggested_value" in desc:
@@ -89,7 +98,7 @@ class ConfigHelpersProvider(Provider):
                 continue
             matched.add(cur["entry_id"])
             # ponytail: only keys the options flow exposes can change in place; others
-            # (e.g. utility_meter cycle) need delete + re-create.
+            # (e.g. utility_meter cycle, history_stats entity_id) need delete + re-create.
             details = [
                 f"{k}: {cur['options'][k]!r} → {v!r}"
                 for k, v in (helper.get("options") or {}).items()

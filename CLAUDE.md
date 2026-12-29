@@ -39,7 +39,7 @@ src/haac/
     automations.py     # REST: /api/config/automation/config/*
     scenes.py          # REST: /api/config/scene/config/*
     helpers.py         # WebSocket: input_boolean/*
-    config_helpers.py  # REST config flows: template, history_stats, utility_meter
+    config_helpers.py  # REST config flows: template, history_stats, utility_meter, group
     dashboard.py       # WebSocket: lovelace/config*
 ```
 
