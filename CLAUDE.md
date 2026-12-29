@@ -25,6 +25,7 @@ src/haac/
   client.py           # HAClient: async WebSocket + REST
   models.py           # Change, PlanResult, Unmanaged dataclasses
   entity_refs.py      # plan warning: entity IDs in state files that HA does not know
+  automation_check.py # plan warning: automation parts that HA's validate_config rejects
   rename_refs.py      # rewrite references across the repo when an HA ID is renamed
   git_ctx.py          # git helpers for rename detection and auto-commit
   output.py           # Rich console output

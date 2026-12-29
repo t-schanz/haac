@@ -23,6 +23,7 @@ import haac.providers.helpers  # noqa: F401
 import haac.providers.config_helpers  # noqa: F401
 import haac.providers.dashboard  # noqa: F401
 
+from haac.automation_check import invalid_automations
 from haac.entity_refs import unknown_entity_references
 from haac.providers import get_providers, get_provider, validate_references
 
@@ -70,6 +71,9 @@ async def _plan_once(config) -> PlanResult:
             for w in unknown:
                 w.message += " (a pending create may add it)"
         plan.warnings += unknown
+        plan.warnings += await invalid_automations(
+            client, desired_state.get("automations", []), get_provider("automations").state_file,
+        )
     return plan
 
 
