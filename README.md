@@ -98,6 +98,7 @@ state/*.yaml  →  haac plan/apply  →  HA WebSocket/REST API
 
 - `haac plan` is read-only — it never changes anything
 - `haac plan` warns about broken references: a floor or area that is not defined, and any entity ID in a state file (scripts, automations, scenes, dashboard, helpers) that Home Assistant does not know
+- `haac plan` asks Home Assistant to validate the triggers, conditions and actions of every automation in your files, changed or not, and warns about each part it rejects
 - `haac apply` only creates and updates — it never deletes
 - `haac pull` is additive — it adds new items, never removes existing ones
 - Unmanaged resources (in HA but not in your files) are reported, not touched

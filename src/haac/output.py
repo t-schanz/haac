@@ -1,6 +1,7 @@
 """Rich console output for plan/apply."""
 
 from rich.console import Console
+from rich.markup import escape
 
 from haac.models import PlanResult, Change, Unmanaged, ValidationWarning
 
@@ -50,7 +51,7 @@ def print_warnings(warnings: list[ValidationWarning]) -> None:
         return
     console.print("\n[bold yellow]Warnings:[/bold yellow]")
     for w in warnings:
-        console.print(f"  [yellow]⚠[/yellow] {w.file}: {w.message}")
+        console.print(f"  [yellow]⚠[/yellow] {w.file}: {escape(w.message)}")
 
 
 def print_apply_change(c: Change) -> None:

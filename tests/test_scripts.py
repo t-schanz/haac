@@ -30,6 +30,8 @@ class FakeClient:
     async def __aexit__(self, *args): pass
 
     async def ws_command(self, command, **kwargs):
+        if command == "validate_config":
+            return {part: {"valid": True} for part in kwargs}
         if command != "config/entity_registry/list":
             return []
         return [{"entity_id": "light.kitchen", "platform": "demo", "unique_id": "1"}] + [

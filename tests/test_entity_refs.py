@@ -111,7 +111,8 @@ async def test_plan_reports_unknown_references(tmp_path, monkeypatch):
         def __init__(self, *args): pass
         async def __aenter__(self): return self
         async def __aexit__(self, *args): pass
-        async def ws_command(self, *args, **kwargs): return []
+        async def ws_command(self, command, **kwargs):
+            return {part: {"valid": True} for part in kwargs} if command == "validate_config" else []
         async def rest_get(self, path):
             return [{"entity_id": "light.known", "attributes": {}}] if path == "states" else []
 
