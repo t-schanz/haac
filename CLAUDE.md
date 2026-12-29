@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 uv sync                        # install deps
-uv run pytest tests/ -v        # run all tests (128 tests)
+uv run pytest tests/ -v        # run all tests
 uv run haac --help             # CLI usage
 ```
 
@@ -20,10 +20,13 @@ Provider-based resource system. Each HA resource type (floors, areas, automation
 
 ```
 src/haac/
-  cli.py              # Entry point: haac plan|apply|pull|delete|init|fetch
+  cli.py              # Entry point: haac plan|apply|pull|delete|init
   config.py           # Load haac.yaml + .env
   client.py           # HAClient: async WebSocket + REST
   models.py           # Change, PlanResult, Unmanaged dataclasses
+  entity_refs.py      # plan warning: entity IDs in state files that HA does not know
+  rename_refs.py      # rewrite references across the repo when an HA ID is renamed
+  git_ctx.py          # git helpers for rename detection and auto-commit
   output.py           # Rich console output
   init.py             # Interactive project setup
   providers/
@@ -36,6 +39,7 @@ src/haac/
     automations.py     # REST: /api/config/automation/config/*
     scenes.py          # REST: /api/config/scene/config/*
     helpers.py         # WebSocket: input_boolean/*
+    config_helpers.py  # REST config flows: template, history_stats, utility_meter
     dashboard.py       # WebSocket: lovelace/config*
 ```
 
@@ -49,12 +53,12 @@ Resources are matched by **name** (case-insensitive), not by ID. IDs in state fi
 
 ### Dependency order
 
-Providers apply in order: floors → labels → areas → devices → entities → helpers → automations → scenes → dashboard. Earlier providers' current state is passed via `context` dict to dependent providers.
+Providers apply in the order `cli.py` imports them: floors → labels → areas → devices → entities → automations → scenes → helpers → config_helpers → dashboard. Earlier providers' current state is passed via `context` dict to dependent providers.
 
 ## Conventions
 
 - `src/haac/` layout with hatchling build backend
-- Tests in `tests/` — one test file per provider, 128+ tests
+- Tests in `tests/`, one test file per provider
 - Async throughout (websockets + httpx)
 - Pydantic for config models, dataclasses for diff results
 - Rich for terminal output

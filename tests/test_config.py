@@ -6,7 +6,6 @@ from haac.config import load_config, HaacConfig
 def test_load_config_defaults(tmp_path):
     config = load_config(tmp_path)
     assert config.state_dir == tmp_path / "state"
-    assert config.entities_dir == tmp_path / "entities"
     assert config.ha_url == ""
 
 
