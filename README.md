@@ -45,7 +45,6 @@ That's it. Your entire HA config is now in version-controlled YAML files.
 haac plan          # show what would change in HA
 haac apply         # push changes to HA
 haac pull          # pull new HA state into local files (additive only)
-haac fetch         # refresh entity inventory snapshots
 haac delete kind:id  # remove specific resources from HA
 ```
 
@@ -97,6 +96,7 @@ state/*.yaml  →  haac plan/apply  →  HA WebSocket/REST API
 ### Safety
 
 - `haac plan` is read-only — it never changes anything
+- `haac plan` warns about broken references: a floor or area that is not defined, and any entity ID in a state file (automations, scenes, dashboard, helpers) that Home Assistant does not know
 - `haac apply` only creates and updates — it never deletes
 - `haac pull` is additive — it adds new items, never removes existing ones
 - Unmanaged resources (in HA but not in your files) are reported, not touched
@@ -121,10 +121,6 @@ my-ha/
     helpers.yaml
     config_helpers.yaml
     dashboard.yaml
-  entities/          # read-only inventory (haac fetch)
-    lights.yaml
-    switches.yaml
-    ...
 ```
 
 ## Configuration
