@@ -23,6 +23,7 @@ import haac.providers.helpers  # noqa: F401
 import haac.providers.config_helpers  # noqa: F401
 import haac.providers.dashboard  # noqa: F401
 
+from haac.entity_refs import unknown_entity_references
 from haac.providers import get_providers, get_provider, validate_references
 
 
@@ -59,6 +60,16 @@ async def _plan_once(config) -> PlanResult:
             current = context.get(provider.name, [])
             result = provider.diff(desired, current, context)
             plan.results.append(result)
+
+        # The registry lacks entities without a unique ID (sun.sun, zone.home); states lacks disabled ones.
+        known_ids = {e["entity_id"] for e in context.get("entities", [])}
+        known_ids |= {s["entity_id"] for s in await client.rest_get("states")}
+        state_files = [config.state_dir / p.state_file for p in providers if p.has_state_file(config.state_dir)]
+        unknown = unknown_entity_references(state_files, known_ids)
+        if plan.total_creates:
+            for w in unknown:
+                w.message += " (a pending create may add it)"
+        plan.warnings += unknown
     return plan
 
 
